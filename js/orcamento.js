@@ -807,7 +807,7 @@ const arquivoParaURL = (f) => new Promise((ok) => { const r = new FileReader(); 
 
 /* ---------- Partes comuns dos PDFs (orçamento, pedido e recibo) ---------- */
 const PDF_W = 210, PDF_M = 14, PDF_AZUL = [47, 52, 55], PDF_LARANJA = [58, 170, 188], PDF_CINZA = [90, 96, 94];
-// Título, logo, dados da EDD (esquerda) e do cliente (direita). Devolve onde começa a faixa
+// Título, marca, dados da loja (esquerda) e do cliente (direita). Devolve onde começa a faixa
 async function cabecalhoPDF(doc, rotulo, vendedor) {
   const W = PDF_W, M = PDF_M, AZUL = PDF_AZUL;
   const f = form;
