@@ -6,15 +6,16 @@
    ========================================================= */
 
 const EMPRESA = {
-  nome: "Squadra",
-  // Quando a Squadra enviar endereço, e-mail e CNPJ, acrescente aqui (uma linha cada)
+  nome: "Squadra Glass",
+  // Quando a Squadra Glass enviar e-mail e CNPJ, acrescente aqui (uma linha cada)
   linhas: [
-    "Cortinas e persianas sob medida",
-    "Fortaleza/CE",
-    "WhatsApp (85) 9 0000-0000",
+    "Rodovia 179, 176 - km 1",
+    "Marco/CE - CEP 62560-000",
+    "WhatsApp (88) 9 9859-5997",
+    "Instagram @squadraglassbr",
   ],
-  site: "eddcortinas.com.br/squadra",
-  telefone: "(85) 9 0000-0000",
+  site: "squadraglassbr.com.br",
+  telefone: "(88) 9 9859-5997",
   logo: "img/logo-squadra.png",
 };
 
@@ -1181,7 +1182,7 @@ async function gerarRecibo() {
 
   // Local e data por extenso
   const [ano, mes, dia] = r.data.split("-").map(Number);
-  doc.text(txt(`Fortaleza/CE, ${dia} de ${MESES[mes - 1]} de ${ano}.`), W - M, y, { align: "right" });
+  doc.text(txt(`Marco/CE, ${dia} de ${MESES[mes - 1]} de ${ano}.`), W - M, y, { align: "right" });
 
   // Assinatura
   const yA = Math.max(y + 32, 225);

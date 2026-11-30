@@ -7,8 +7,8 @@
    Exemplo: (85) 9 1234-5678  ->  "5585912345678"
    INSTAGRAM: só o nome do perfil, sem o @. */
 const CONFIG = {
-  WHATSAPP: "5585900000000",
-  INSTAGRAM: "",
+  WHATSAPP: "5588998595997",
+  INSTAGRAM: "squadraglassbr",
 };
 
 const whatsappUrl = (mensagem) =>
@@ -493,7 +493,7 @@ sim.addEventListener("submit", (e) => {
     "",
     "Gostaria de confirmar o orçamento e agendar uma visita técnica.",
     "",
-    `Link do pedido (para a Squadra montar o orçamento): ${linkOrcamento(itens, cliente)}`,
+    `Link do pedido (para a Squadra Glass montar o orçamento): ${linkOrcamento(itens, cliente)}`,
   ]
     .filter((linha) => linha !== null)
     .join("\n");
@@ -684,7 +684,7 @@ if (fotosGaleria.length) {
     const foto = lista[atual];
     imgGrande.src = foto.currentSrc || foto.src;
     imgGrande.alt = foto.alt;
-    legenda.textContent = `${foto.alt.replace(/, projeto da EDD Cortinas em Fortaleza$/, "")} · ${atual + 1} de ${lista.length}`;
+    legenda.textContent = `${foto.alt.replace(/, projeto da Squadra Glass em Marco$/, "")} · ${atual + 1} de ${lista.length}`;
   };
   const abrir = (i) => {
     ultimoFoco = document.activeElement;
