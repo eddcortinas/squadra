@@ -589,9 +589,8 @@ function atualizar() {
 
 function textoPagamentoPadrao(total) {
   if (!total) return "";
-  const p = condicoesPagamento(total);
-  return `À vista: ${reais.format(p.avista)} (${PAGAMENTO.descontoAvista}% de desconto)\n` +
-    `Cartão: ${PAGAMENTO.parcelas}x de ${reais.format(p.parcela)} sem juros`;
+  // Squadra Glass: a forma de pagamento é combinada com cada cliente
+  return "A negociar";
 }
 
 // Validade (só orçamento) e previsão de entrega calculada pelos prazos dos itens

@@ -172,9 +172,8 @@ const simTotalCondicoes = document.querySelector("#sim-total-condicoes");
    Prazo: dias úteis de produção do modelo (data-prazo) + dias de instalação. */
 const PAGAMENTO = { descontoAvista: 5, parcelas: 6 };
 const DIAS_INSTALACAO = 2;
-const textoPagamento = (valor) =>
-  `À vista: <strong>${reais.format(valor * (1 - PAGAMENTO.descontoAvista / 100))}</strong> (${PAGAMENTO.descontoAvista}% de desconto) ou ` +
-  `<strong>${PAGAMENTO.parcelas}x de ${reais.format(valor / PAGAMENTO.parcelas)}</strong> sem juros no cartão.`;
+// Squadra Glass: a forma de pagamento é combinada com cada cliente
+const textoPagamento = () => "Forma de pagamento: <strong>a negociar</strong>.";
 const textoPrazo = (dias) => `Prazo: até ${dias + DIAS_INSTALACAO} dias úteis após a medição (produção + instalação).`;
 const semTags = (html) => html.replace(/<[^>]+>/g, "");
 
@@ -488,7 +487,7 @@ sim.addEventListener("submit", (e) => {
     ...(linhasCliente.length ? [...linhasCliente, ""] : []),
     blocos.join("\n\n"),
     itens.length > 1 && soma ? `\n*Total estimado:* ${reais.format(soma)}${itens.some((s) => !s.preco) ? " + itens sob consulta" : ""}` : null,
-    soma ? `\n*Pagamento:* ${semTags(textoPagamento(soma))}` : null,
+    soma ? "\n*Pagamento:* a negociar" : null,
     Math.max(0, ...itens.map((s) => s.prazo || 0)) ? `*${semTags(textoPrazo(Math.max(...itens.map((s) => s.prazo || 0))))}*` : null,
     "",
     "Gostaria de confirmar o orçamento e agendar uma visita técnica.",
