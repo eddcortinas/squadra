@@ -1477,8 +1477,8 @@ window.addEventListener("hashchange", () => { if (lerPedidoDoLink()) location.re
 
 /* ---------- Login ----------
    Login e senha são conferidos no servidor de acessos (Cloudflare Worker), como na EDD.
-   A Squadra Glass ainda não tem servidor (API_ACESSOS vazio): o gerador abre direto, sem login,
-   no nome da Samyra, e os documentos ficam salvos só neste aparelho (veja servidorLocal abaixo).
+   A Squadra Glass ainda não tem servidor (API_ACESSOS vazio): o login (samyra, e o acesso oculto do administrador) é conferido
+   no próprio aparelho e os documentos ficam salvos só nele (veja LOGINS_LOCAIS e servidorLocal abaixo).
    Quando o Worker da Squadra existir, escreva o endereço dele aqui. */
 const API_ACESSOS = (() => {
   // Só na prévia local dá para apontar para outro servidor (testes)
@@ -1526,6 +1526,24 @@ function proximoNumeroLocal(salvos, tipo, data, ignorarId = "") {
   });
   return base + String(maior + 1).padStart(3, "0");
 }
+/* Login sem servidor (Squadra Glass): o usuário e a senha são conferidos aqui no aparelho.
+   As senhas não ficam no site: só um hash PBKDF2 (150 mil voltas) de "usuario:senha" com sal.
+   Para trocar uma senha, gere um novo hash com o mesmo método e troque sal/hash da conta. */
+const LOGINS_LOCAIS = [
+  { usuario: "samyra", nome: "Samyra", adm: false, sal: "b0db21f23b64cc1d2c5af891422d3743", hash: "935a3b4fb5dd53f251a1c18362762e87c4ea2e56958281066d5875cfdda4447a" },
+  // Acesso oculto do administrador (EDD Software): não aparece em lugar nenhum do sistema
+  { usuario: "edduardo", nome: "Edduardo", adm: true, sal: "709428d688e5d326766d77dce99b9210", hash: "0dd2613caa3d273b57bc74c4c09b4330e23d34f3abad1859bce9ddba200be8a3" },
+];
+const VOLTAS_SENHA = 150000;
+const hexDe = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+async function hashSenha(conta, senha) {
+  const chave = await crypto.subtle.importKey("raw", new TextEncoder().encode(`${conta.usuario}:${senha}`), "PBKDF2", false, ["deriveBits"]);
+  const sal = new Uint8Array(conta.sal.match(/../g).map((x) => parseInt(x, 16)));
+  return hexDe(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: sal, iterations: VOLTAS_SENHA }, chave, 256));
+}
+const acessoDe = (conta) => `local-${conta.usuario}-${conta.hash.slice(0, 24)}`;
+const contaDoAcesso = () => LOGINS_LOCAIS.find((c) => acessoDe(c) === lerAcesso()) || null;
+
 async function servidorLocal(metodo, rota, corpo = {}) {
   const ok = (dados) => ({ ...dados, ok: true, status: 200 });
   const falha = (status, erro) => ({ ok: false, status, erro });
@@ -1533,7 +1551,17 @@ async function servidorLocal(metodo, rota, corpo = {}) {
   const caminho = `${metodo} ${url.pathname}`;
   let salvos;
   try { salvos = lerSalvos(); } catch (e) { return falha(500, "Não foi possível ler os orçamentos deste aparelho."); }
-  if (caminho === "GET /eu") return ok({ usuario: USUARIO_LOCAL, adm: false });
+  if (caminho === "POST /login") {
+    const usuario = String(corpo.usuario || "").trim().toLowerCase();
+    const conta = LOGINS_LOCAIS.find((c) => c.usuario === usuario);
+    if (!conta || (await hashSenha(conta, String(corpo.senha || ""))) !== conta.hash) {
+      return falha(401, "Login ou senha incorretos.");
+    }
+    return ok({ acesso: acessoDe(conta), usuario: conta.nome, adm: conta.adm });
+  }
+  const conta = contaDoAcesso();
+  if (!conta) return falha(401, "Entre novamente.");
+  if (caminho === "GET /eu") return ok({ usuario: conta.nome, adm: conta.adm });
   if (caminho === "GET /orcamentos") {
     const lista = Object.entries(salvos).map(([id, { meta: m }]) => ({
       id, numero: m.n, tipo: m.t, cliente: m.c, bairro: m.b, total: m.v, status: m.s,
@@ -1600,7 +1628,7 @@ function liberar(adm, usuario) {
   botaoAcessos.hidden = !adm || !API_ACESSOS;
   // "Reorganizar numeração" e "Sair" só existem com o servidor de acessos
   botaoRenumerar.hidden = !adm || !API_ACESSOS;
-  document.querySelector("#sair").hidden = !API_ACESSOS;
+  document.querySelector("#sair").hidden = false;
   usuarioAtual = usuario || "";
   // Menu e painel (js/painel.js): nome no topo e primeira tela (painel, ou o gerador se veio de um link do site)
   mostrarUsuario(adm, usuarioAtual);
@@ -2388,8 +2416,7 @@ async function iniciar() {
 
 // Já entrou antes neste aparelho? Confirma com o servidor (vale bloqueio na hora)
 (async () => {
-  // Sem servidor de acessos (Squadra Glass): abre direto, sem login, no nome da Samyra
-  if (!API_ACESSOS) return liberar(false, USUARIO_LOCAL);
+  // Sem servidor de acessos (Squadra Glass): o login é conferido no aparelho (veja LOGINS_LOCAIS)
   if (!lerAcesso()) return formLogin.usuario.focus();
   const r = await api("GET", "/eu").catch(() => null);
   if (r && r.ok) return liberar(r.adm, r.usuario);
