@@ -59,6 +59,7 @@ body.bloqueado .app { display: none; }
   box-shadow: 0 24px 48px -22px rgba(47, 52, 55, .5);
 }
 .login__logo { display: block; height: 70px; width: auto; margin: 0 auto 12px; }
+.login__logo { width: min(260px, 100%); height: auto; } /* Squadra: marca larga */
 .login__caixa h1 { font-size: 1.45rem; color: var(--azul); text-align: center; margin-bottom: 18px; }
 .login__caixa .btn { width: 100%; margin-top: 6px; }
 .login__lembrar { flex-direction: row; align-items: center; gap: 8px; font-weight: 500; }
